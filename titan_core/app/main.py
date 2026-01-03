@@ -54,6 +54,13 @@ async def read_blackops(request: Request):
     """
     return templates.TemplateResponse("login.html", {"request": request})
 
+@app.get("/login", response_class=HTMLResponse)
+async def read_login(request: Request):
+    """
+    Standard Login Route.
+    """
+    return templates.TemplateResponse("login.html", {"request": request})
+
 @app.get("/dashboard", response_class=HTMLResponse)
 async def read_dashboard(request: Request):
     """
