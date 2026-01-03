@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Titan OS | Command Center</title>
+    <style>
+        :root {
+            --titan-black: #0a0a0a;
+            --titan-gold: #d4af37;
+            --titan-dark-gold: #aa8c2c;
+            --titan-gray: #1a1a1a;
+            --titan-panel: #111111;
+            --titan-text: #e0e0e0;
+            --titan-green: #00cc00;
+        }
+
+        body {
+            background-color: var(--titan-black);
+            color: var(--titan-text);
+            font-family: 'Courier New', Courier, monospace;
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header */
+        header {
+            border-bottom: 2px solid var(--titan-gold);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: var(--titan-gray);
+        }
+
+        .logo {
+            color: var(--titan-gold);
+            font-size: 1.5rem;
+            font-weight: bold;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+        }
+
+        .status-indicator {
+            font-size: 0.8rem;
+            color: var(--titan-green);
+        }
+
+        /* Layout */
+        .main-content {
+            flex: 1;
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            height: calc(100vh - 70px);
+        }
+
+        /* Sidebar / Neural Link */
+        .sidebar {
+            background-color: var(--titan-panel);
+            border-right: 1px solid var(--titan-gold);
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar h2 {
+            color: var(--titan-gold);
+            font-size: 1rem;
+            border-bottom: 1px solid var(--titan-dark-gold);
+            padding-bottom: 0.5rem;
+            margin-top: 0;
+        }
+
+        .chat-history {
+            flex: 1;
+            overflow-y: auto;
+            margin-bottom: 1rem;
+            border: 1px solid #333;
+            padding: 0.5rem;
+            background: #000;
+        }
+
+        .chat-msg {
+            margin-bottom: 0.8rem;
+            font-size: 0.9rem;
+        }
+        .user-msg { color: #aaa; }
+        .ai-msg { color: var(--titan-gold); }
+
+        .chat-input-area {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .chat-input {
+            flex: 1;
+            background: #000;
+            border: 1px solid var(--titan-dark-gold);
+            color: white;
+            padding: 0.5rem;
+        }
+
+        /* Dashboard Grid */
+        .dashboard {
+            padding: 2rem;
+            overflow-y: auto;
+        }
+
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .card {
+            background-color: var(--titan-panel);
+            border: 1px solid #333;
+            padding: 1.5rem;
+            position: relative;
+            transition: transform 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            border-color: var(--titan-gold);
+        }
+
+        .card h3 {
+            margin-top: 0;
+            color: var(--titan-gold);
+            font-size: 1.1rem;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .metric {
+            font-size: 2rem;
+            margin: 1rem 0;
+            font-weight: bold;
+        }
+
+        .metric-label {
+            font-size: 0.8rem;
+            color: #888;
+            text-transform: uppercase;
+        }
+
+        .health-score {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .health-good { color: var(--titan-green); }
+        .health-bad { color: #ff4444; }
+
+        /* Tools */
+        .tools {
+            margin-bottom: 2rem;
+            display: flex;
+            gap: 1rem;
+        }
+
+        .btn {
+            background-color: var(--titan-gray);
+            border: 1px solid var(--titan-gold);
+            color: var(--titan-gold);
+            padding: 0.8rem 1.5rem;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-family: inherit;
+        }
+        .btn:hover {
+            background-color: var(--titan-gold);
+            color: #000;
+        }
+
+        #loading {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: #000;
+            border: 1px solid var(--titan-gold);
+            padding: 2rem;
+            z-index: 100;
+        }
+
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">TITAN OS // CORE</div>
+        <div class="status-indicator">SYSTEM ONLINE</div>
+    </header>
+
+    <div class="main-content">
+        <!-- AI Sidepanel -->
+        <aside class="sidebar">
+            <h2>TITAN BRAIN</h2>
+            <div class="chat-history" id="chatHistory">
+                <div class="chat-msg ai-msg">TITAN: Systems ready. How can I assist?</div>
+            </div>
+            <div class="chat-input-area">
+                <input type="text" id="brainInput" class="chat-input" placeholder="Query Neural Net...">
+                <button class="btn" onclick="consultBrain()">></button>
+            </div>
+        </aside>
+
+        <!-- Main Dashboard -->
+        <main class="dashboard">
+            <div class="tools">
+                <button class="btn" onclick="loadStatus()">Refresh Matrix</button>
+                <button class="btn" onclick="triggerBlackOps()">Trigger Black Ops (Manual Connect)</button>
+            </div>
+
+            <div id="clientsGrid" class="grid-container">
+                <!-- Cards injected here -->
+            </div>
+        </main>
+    </div>
+
+    <div id="loading">PROCESSING...</div>
+
+    <script>
+        const token = localStorage.getItem('titan_token');
+        if (!token) {
+            // In a real strict app we redirect, but for demo we allow viewing or show warning
+            // window.location.href = "/";
+            console.warn("No token found. API calls might fail.");
+        }
+
+        const headers = {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+        };
+
+        async function loadStatus() {
+            document.getElementById('loading').style.display = 'block';
+            try {
+                const res = await fetch('/api/v1/agency/status', { headers });
+                if (!res.ok) throw new Error("Failed to fetch status");
+
+                const data = await res.json();
+                renderGrid(data);
+            } catch (e) {
+                console.error(e);
+                // Mock data for display if API fails (or empty DB)
+                renderGrid({
+                    clients: [],
+                    global_health: 0.0
+                });
+            }
+            document.getElementById('loading').style.display = 'none';
+        }
+
+        function renderGrid(data) {
+            const grid = document.getElementById('clientsGrid');
+            grid.innerHTML = '';
+
+            if (data.clients.length === 0) {
+                grid.innerHTML = '<div style="color:#666;">No active client uplinks detected.</div>';
+                return;
+            }
+
+            data.clients.forEach(client => {
+                const healthClass = client.health_score > 70 ? 'health-good' : 'health-bad';
+                const html = `
+                    <div class="card">
+                        <h3>${client.name}</h3>
+                        <div class="health-score ${healthClass}">${client.health_score}%</div>
+
+                        <div class="metric">${client.recent_roi ? client.recent_roi.toFixed(2) + 'x' : 'N/A'}</div>
+                        <div class="metric-label">ROI (Recent)</div>
+
+                        <div style="margin-top:1rem; font-size:0.8rem; color:#666;">
+                            Last Update: ${client.last_metric_date ? new Date(client.last_metric_date).toLocaleDateString() : 'Never'}
+                        </div>
+                    </div>
+                `;
+                grid.innerHTML += html;
+            });
+        }
+
+        async function consultBrain() {
+            const input = document.getElementById('brainInput');
+            const history = document.getElementById('chatHistory');
+            const query = input.value;
+            if (!query) return;
+
+            // User msg
+            history.innerHTML += `<div class="chat-msg user-msg">OP: ${query}</div>`;
+            input.value = '';
+            history.scrollTop = history.scrollHeight;
+
+            try {
+                const res = await fetch('/api/v1/brain/consult', {
+                    method: 'POST',
+                    headers,
+                    body: JSON.stringify({ query: query })
+                });
+
+                const data = await res.json();
+                const aiResponse = data.response || "Neural Link Unstable.";
+
+                history.innerHTML += `<div class="chat-msg ai-msg">TITAN: ${aiResponse}</div>`;
+                history.scrollTop = history.scrollHeight;
+
+            } catch (e) {
+                history.innerHTML += `<div class="chat-msg ai-msg" style="color:red">TITAN: Connection Error.</div>`;
+            }
+        }
+
+        async function triggerBlackOps() {
+             // Mock manual connect trigger for now as it requires specific inputs
+             // In a full UI we'd show a modal form for username/pass/client_id
+             alert("MANUAL CONNECT PROTOCOL: \n\nPlease use the Black Ops Console (Login Screen) to initiate a manual session connection if credentials are required.");
+             // OR navigate to blackops view
+             // window.location.href = "/blackops";
+        }
+
+        // Init
+        loadStatus();
+    </script>
+</body>
+</html>

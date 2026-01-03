@@ -15,3 +15,4 @@ passlib[bcrypt]==1.7.4
 python-multipart==0.0.9
 httpx==0.26.0
 fastembed
+jinja2
