@@ -1,7 +1,7 @@
 from typing import List, Dict, Any
 from langchain_community.chat_models import ChatOllama
 from langchain_community.vectorstores import Chroma
-from langchain_community.embeddings import FastEmbedEmbeddings
+from langchain_community.embeddings import HuggingFaceEmbeddings
 from langchain_core.documents import Document
 import logging
 from sqlalchemy.future import select
@@ -14,8 +14,8 @@ logger = logging.getLogger(__name__)
 class TitanBrain:
     def __init__(self):
         # Initialize Embeddings
-        # Using FastEmbedEmbeddings as it is local and lightweight, alternative to OpenAIEmbeddings
-        self.embeddings = FastEmbedEmbeddings()
+        # Using HuggingFaceEmbeddings as it is compatible with Python 3.14 (unlike fastembed)
+        self.embeddings = HuggingFaceEmbeddings(model_name="all-MiniLM-L6-v2")
 
         # Initialize Vector Store (ChromaDB)
         self.vector_store = Chroma(
