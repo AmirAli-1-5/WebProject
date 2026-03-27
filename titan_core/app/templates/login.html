@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Titan OS | Black Ops Console</title>
+    <style>
+        :root {
+            --titan-black: #0a0a0a;
+            --titan-gold: #d4af37;
+            --titan-dark-gold: #aa8c2c;
+            --titan-gray: #1a1a1a;
+            --titan-text: #e0e0e0;
+        }
+
+        body {
+            background-color: var(--titan-black);
+            color: var(--titan-text);
+            font-family: 'Courier New', Courier, monospace; /* Terminal vibe */
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .container {
+            background-color: var(--titan-gray);
+            border: 1px solid var(--titan-gold);
+            padding: 2rem;
+            width: 400px;
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.2);
+            position: relative;
+        }
+
+        .container::before {
+            content: "TOP SECRET // AUTHORIZED PERSONNEL ONLY";
+            position: absolute;
+            top: -25px;
+            left: 0;
+            color: var(--titan-gold);
+            font-size: 0.8rem;
+            letter-spacing: 2px;
+            width: 100%;
+            text-align: center;
+        }
+
+        h1 {
+            color: var(--titan-gold);
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            margin-bottom: 2rem;
+            border-bottom: 1px solid var(--titan-gold);
+            padding-bottom: 1rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            color: var(--titan-gold);
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        input {
+            width: 100%;
+            background-color: var(--titan-black);
+            border: 1px solid var(--titan-dark-gold);
+            color: var(--titan-text);
+            padding: 0.8rem;
+            font-family: inherit;
+            box-sizing: border-box;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--titan-gold);
+            box-shadow: 0 0 10px rgba(212, 175, 55, 0.3);
+        }
+
+        button {
+            width: 100%;
+            background-color: var(--titan-gold);
+            color: var(--titan-black);
+            border: none;
+            padding: 1rem;
+            font-family: inherit;
+            font-weight: bold;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transition: all 0.3s ease;
+        }
+
+        button:hover {
+            background-color: var(--titan-dark-gold);
+            box-shadow: 0 0 15px rgba(212, 175, 55, 0.5);
+        }
+
+        .status {
+            margin-top: 1rem;
+            text-align: center;
+            font-size: 0.8rem;
+            min-height: 1.2rem;
+        }
+
+        .error { color: #ff4444; }
+        .success { color: #00cc00; }
+
+        .blink {
+            animation: blinker 1.5s linear infinite;
+        }
+
+        @keyframes blinker {
+            50% { opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Titan OS <span style="font-size: 0.5em; vertical-align: super;">V1</span></h1>
+
+        <div id="loginForm">
+            <div class="form-group">
+                <label for="username">AGENT ID</label>
+                <input type="text" id="username" placeholder="Enter Username">
+            </div>
+            <div class="form-group">
+                <label for="password">ACCESS CODE</label>
+                <input type="password" id="password" placeholder="Enter Password">
+            </div>
+            <button onclick="attemptLogin()">Initiate Uplink</button>
+        </div>
+
+        <div id="statusMessage" class="status">Waiting for input...</div>
+    </div>
+
+    <script>
+        async function attemptLogin() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const statusEl = document.getElementById('statusMessage');
+
+            if (!username || !password) {
+                statusEl.textContent = "Error: Credentials Required";
+                statusEl.className = "status error";
+                return;
+            }
+
+            statusEl.textContent = "Authenticating with Central...";
+            statusEl.className = "status blink";
+
+            try {
+                // We use the manual connect endpoint which triggers shadow login as per user story
+                // Or we can use the auth endpoint. Phase 2 said:
+                // POST /connect/manual: Accepts Username/Password, triggers ShadowLogin.
+                // The "Black Ops Console" implies triggering the manual connect/scraper action.
+                // However, strictly "Login" might imply the Auth endpoint.
+                // But the user description says: "Function login_with_creds(username, password): Launch browser..."
+                // So I will target /connect/manual as it's the "Black Ops" feature.
+                // BUT, /connect/manual is for Facebook connection, not App login.
+                // Let's check api/v1/auth.py. It has /login/access-token.
+                // The prompt says "Create login.html (The Black Ops Console)".
+                // And "Update main.py... Add routes... /blackops".
+                // Maybe "Black Ops Console" IS the Facebook Scraper Trigger interface?
+                // Let's assume this page allows triggering the Black Ops action.
+
+                // For "App Login" vs "Black Ops Scraper", I'll implement the "App Login" first to get a token,
+                // but since the instruction says "Refactor... to serve the UI DIRECTLY", maybe we just skip auth for the UI view
+                // or assume we are logging INTO the Titan OS.
+                // Let's try to hit the auth endpoint first.
+
+                const response = await fetch('/api/v1/auth/login/access-token', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body: new URLSearchParams({
+                        'username': username,
+                        'password': password
+                    })
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    localStorage.setItem('titan_token', data.access_token);
+                    statusEl.textContent = "Access Granted. Redirecting...";
+                    statusEl.className = "status success";
+                    setTimeout(() => {
+                        window.location.href = "/dashboard";
+                    }, 1000);
+                } else {
+                    statusEl.textContent = "Access Denied. Invalid Credentials.";
+                    statusEl.className = "status error";
+                }
+            } catch (error) {
+                console.error(error);
+                statusEl.textContent = "System Malfunction: Connection Failed.";
+                statusEl.className = "status error";
+            }
+        }
+    </script>
+</body>
+</html>
